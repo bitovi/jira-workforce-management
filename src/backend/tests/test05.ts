@@ -52,6 +52,32 @@ export const readEpicTeam = async (ctx: PhaseCtx) => {
   return { verdict: r.verdict, value: r.fields?.[fieldId] };
 };
 
+export const epicShowsTeam = pollUntil('epic shows the team', async (ctx) => {
+  const { verdict, value } = await readEpicTeam(ctx);
+  ctx.vars.teamValue = value;
+  return {
+    verdict,
+    seen: teamIdOfField(value) === ctx.vars.team,
+    detail: `Team value ${JSON.stringify(value)}`,
+  };
+});
+
+export const jqlFindsEpic = pollUntil('JQL finds the epic', async (ctx) => {
+  const team = ctx.vars.team as string;
+  // The spec's form first; if Jira rejects it, the quoted form, noted as a difference.
+  const spec = `"Team[Team]" = ${team}`;
+  const quoted = `"Team[Team]" = "${team}"`;
+  let jql = (ctx.vars.jql as string) ?? spec;
+  let r = await ctx.jira().searchJql(jql);
+  if (!r.verdict.ok && r.verdict.outcome === 'BAD_QUERY' && jql === spec) {
+    ctx.note(`Jira rejected the spec's JQL (${r.verdict.reason}); used the quoted form instead.`);
+    jql = quoted;
+    r = await ctx.jira().searchJql(jql);
+  }
+  ctx.vars.jql = jql;
+  return { verdict: r.verdict, seen: !!r.keys?.includes(ctx.vars.epic as string), detail: `JQL ${jql} returned ${r.keys?.length ?? 0} item(s)` };
+});
+
 export const test05Main: TestPart = {
   key: 'main',
   title: 'Assign a Placeholder-only team to a new epic, read it back and find it with JQL',
@@ -85,30 +111,8 @@ export const test05Main: TestPart = {
     }),
     createEpicPhase('epic'),
     setTeamPhase,
-    pollUntil('epic shows the team', async (ctx) => {
-      const { verdict, value } = await readEpicTeam(ctx);
-      ctx.vars.teamValue = value;
-      return {
-        verdict,
-        seen: teamIdOfField(value) === ctx.vars.team,
-        detail: `Team value ${JSON.stringify(value)}`,
-      };
-    }),
-    pollUntil('JQL finds the epic', async (ctx) => {
-      const team = ctx.vars.team as string;
-      // The spec's form first; if Jira rejects it, the quoted form, noted as a difference.
-      const spec = `"Team[Team]" = ${team}`;
-      const quoted = `"Team[Team]" = "${team}"`;
-      let jql = (ctx.vars.jql as string) ?? spec;
-      let r = await ctx.jira().searchJql(jql);
-      if (!r.verdict.ok && r.verdict.outcome === 'BAD_QUERY' && jql === spec) {
-        ctx.note(`Jira rejected the spec's JQL (${r.verdict.reason}); used the quoted form instead.`);
-        jql = quoted;
-        r = await ctx.jira().searchJql(jql);
-      }
-      ctx.vars.jql = jql;
-      return { verdict: r.verdict, seen: !!r.keys?.includes(ctx.vars.epic as string), detail: `JQL ${jql} returned ${r.keys?.length ?? 0} item(s)` };
-    }),
+    epicShowsTeam,
+    jqlFindsEpic,
   ],
   conclude(ctx) {
     const value = ctx.vars.teamValue;

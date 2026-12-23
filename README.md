@@ -1,5 +1,7 @@
 # Teams feasibility (throwaway Forge app)
 
+> The prototype built on these results is in [prototype/](./prototype/README.md): a separate Forge app, "Workforce management". Its spec is [specs/prototype-spec.md](./specs/prototype-spec.md).
+
 Can a Forge app create Atlassian Teams and change their members? This app answers that with twelve live tests, run by hand from one Jira global page. The spec is `teams-feasibility-spec.md` (Dec 22, 2026). Results go in [RESULTS.md](./RESULTS.md).
 
 **Test site:** `bitovi-training.atlassian.net`, cloud ID `74eb923a-a968-44b2-8b4c-5b69e7266b8c`. Before any live test, confirm the spec's requirement for this site: its organization has no real teams or customer data.
@@ -74,6 +76,7 @@ The app acts as whoever is signed in, and records which account ran each test. F
 4. **Admin**: test 8 `admin`.
 5. **Test 10, in a separate deploy:** `npm run manifest:impersonation`, deploy, and have Admin approve the scopes again. As Manager, run `arm`, then move the armed work item to Done in Jira. The trigger records its result under `background`. Then run `npm run manifest:standard` and redeploy. `@forge/manifest` 13.11.0 accepts the scope map but labels it "not yet supported". If deploy or install refuses it, that error is the finding.
 6. **Test 12:** on the second site, as its admin, press **Run tests 1 to 5 here**.
+7. **Test 13** (the prototype spec's checks C1, C2 and C4), as Admin or Manager: run `c4-read` first. Then add the app's account to the hand-made team from test 1 and run `c1-existing`. Atlassian's Add people picker doesn't list apps, so use the `addMembers` mutation in the GraphQL explorer. `c2-epic` can run at any time.
 
 If a test fails, run the same query as the same user in the [GraphQL explorer](https://developer.atlassian.com/platform/teams/graphql/). The queries are in `src/backend/teamsApi.ts`.
 

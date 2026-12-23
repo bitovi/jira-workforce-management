@@ -11,6 +11,7 @@ import { test08 } from './test08';
 import { test09 } from './test09';
 import { test10 } from './test10';
 import { test11 } from './test11';
+import { test13 } from './test13';
 
 /** Test 12 reruns tests 1 to 5 on a second site, signed in as that site's admin. */
 const rerun = (n: string, part: TestPart): TestPart => ({ ...part, key: `test ${n}`, title: `Rerun test ${n}: ${part.title}`, roles: ROLES });
@@ -29,7 +30,7 @@ export const test12: LiveTest = {
   ],
 };
 
-export const LIVE_TESTS: LiveTest[] = [test01, test02, test03, test04, test05, test06, test07, test08, test09, test10, test11, test12];
+export const LIVE_TESTS: LiveTest[] = [test01, test02, test03, test04, test05, test06, test07, test08, test09, test10, test11, test12, test13];
 
 export function findPart(testId: string, partKey: string): { test: LiveTest; part: TestPart } {
   const test = LIVE_TESTS.find((t) => t.id === testId);

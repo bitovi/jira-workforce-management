@@ -1,0 +1,12 @@
+node_modules/
+coverage/
+*.log
+.forge/
+manifest.yml.bak
+# Secrets and local env (FORGE_EMAIL, FORGE_API_TOKEN, APP_ID)
+.env
+.env.*
+!.env.example
+# Exported results can contain raw responses; commit only the redacted export on purpose
+results/raw/
+.DS_Store
