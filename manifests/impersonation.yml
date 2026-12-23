@@ -1,0 +1,54 @@
+# Test 10 manifest: scopes as a map, with allowImpersonation on the Teams and Jira
+# work scopes, so the trigger can act as the user who moved the work item.
+# Deploy separately after tests 1-9; the admin must approve the scopes again.
+# @forge/manifest 13.11.0 marks this form "not yet supported": if deploy or install
+# rejects it, save the exact error as the test 10 finding.
+modules:
+  jira:globalPage:
+    - key: teams-feasibility
+      title: Teams feasibility
+      resource: main
+      render: native
+      resolver:
+        function: resolver
+  trigger:
+    - key: background-fill          # test 10 only
+      function: background-fill-fn
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: background-fill-fn
+      handler: index.backgroundFill
+resources:
+  - key: main
+    path: src/frontend/index.tsx
+permissions:
+  scopes:
+    read:jira-work:
+      allowImpersonation: true
+    write:jira-work:
+      allowImpersonation: true
+    read:jira-user: {}
+    storage:app: {}
+    read:account: {}
+    view:team:teams:
+      allowImpersonation: true
+    view:membership:teams:
+      allowImpersonation: true
+    write:team:teams:
+      allowImpersonation: true
+    write:membership:teams:
+      allowImpersonation: true
+    read:graph:team:atlassian: {}     # Teamwork Graph, test 8 only
+    read:graph:user:atlassian: {}     # Teamwork Graph, test 8 only
+app:
+  id: ari:cloud:ecosystem::app/${APP_ID}
+  runtime:
+    name: nodejs22.x
+environment:
+  variables:
+    - APP_ID
